@@ -1,0 +1,305 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>草鞋検定 極 - WARAZI MANIAC QUIZ</title>
+<style>
+  :root{
+    --bg:#140f0a; --panel:#24180f; --panel2:#332316; --ink:#fff3dc; --muted:#c8aa82;
+    --accent:#e4b35e; --danger:#ff6b61; --ok:#73e28c; --line:#5a3b21; --shadow:rgba(0,0,0,.35);
+  }
+  *{box-sizing:border-box}
+  body{
+    margin:0; color:var(--ink); font-family:system-ui,-apple-system,"Segoe UI","Hiragino Kaku Gothic ProN","Yu Gothic",Meiryo,sans-serif;
+    background:
+      radial-gradient(circle at 10% 0%, rgba(255,211,133,.13), transparent 30%),
+      radial-gradient(circle at 90% 20%, rgba(191,116,42,.16), transparent 35%),
+      repeating-linear-gradient(35deg, rgba(255,255,255,.025) 0 2px, transparent 2px 10px),
+      var(--bg);
+    min-height:100svh;
+  }
+  header{
+    padding:22px 16px 12px; text-align:center; position:relative; overflow:hidden;
+  }
+  .title{
+    font-weight:900; letter-spacing:.04em; line-height:1.05; font-size:clamp(28px,7vw,58px);
+    text-shadow:0 5px 0 #3b2412, 0 12px 25px var(--shadow);
+  }
+  .title small{display:block;font-size:.36em;color:var(--accent);letter-spacing:.2em;margin-top:8px}
+  .wrap{max-width:980px;margin:0 auto;padding:12px 14px 40px}
+  .card{
+    background:linear-gradient(180deg, rgba(54,35,19,.94), rgba(31,21,12,.96));
+    border:1px solid var(--line); border-radius:22px; padding:18px; box-shadow:0 20px 45px var(--shadow);
+  }
+  .grid{display:grid; gap:14px}
+  @media(min-width:760px){.grid2{grid-template-columns:1fr 1fr}.grid3{grid-template-columns:1fr 1fr 1fr}}
+  .pill{display:inline-flex;gap:7px;align-items:center;border:1px solid var(--line);border-radius:999px;padding:7px 11px;background:#1b120b;color:var(--muted);font-size:13px}
+  button{
+    appearance:none;border:0;border-radius:16px;padding:13px 15px;font-weight:800;cursor:pointer;
+    background:linear-gradient(180deg,#f1c46e,#bd7833);color:#231408;box-shadow:0 7px 0 #6d3d19,0 14px 24px var(--shadow);
+    transition:transform .06s ease, filter .2s ease;
+    touch-action:manipulation;
+  }
+  button:active{transform:translateY(5px);box-shadow:0 2px 0 #6d3d19,0 8px 18px var(--shadow)}
+  button.secondary{background:linear-gradient(180deg,#5a412b,#352314);color:var(--ink);box-shadow:0 7px 0 #1c1209}
+  button.ghost{background:#1b120b;color:var(--accent);box-shadow:none;border:1px solid var(--line)}
+  button:disabled{filter:grayscale(.8) brightness(.65);cursor:not-allowed}
+  .meta{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0 0;justify-content:center}
+  .bar{height:12px;background:#120c07;border-radius:999px;overflow:hidden;border:1px solid var(--line)}
+  .bar>i{display:block;height:100%;width:0%;background:linear-gradient(90deg,#a7672b,#f6c875,#80e699);transition:width .25s ease}
+  .qhead{display:flex;gap:10px;align-items:flex-start;justify-content:space-between;flex-wrap:wrap;margin-bottom:10px}
+  .qno{font-size:13px;color:var(--muted)}
+  .cat{font-size:12px;color:#1b120b;background:var(--accent);padding:5px 9px;border-radius:999px;font-weight:900}
+  .question{font-size:clamp(18px,4.7vw,26px);line-height:1.45;font-weight:900;margin:12px 0 16px}
+  .hint{color:var(--muted);font-size:13px;line-height:1.7}
+  .choices{display:grid;gap:10px}
+  .choice{
+    width:100%; text-align:left; box-shadow:none; background:#1b120b; color:var(--ink); border:1px solid var(--line);
+    display:flex; gap:10px; align-items:flex-start; min-height:58px;
+  }
+  .choice .label{flex:0 0 30px;display:grid;place-items:center;border-radius:10px;background:#3a2616;color:var(--accent);font-weight:900}
+  .choice:hover{border-color:var(--accent)}
+  .choice.selected{outline:3px solid rgba(228,179,94,.42); background:#2e1f13}
+  .choice.correct{border-color:var(--ok); background:rgba(115,226,140,.12)}
+  .choice.wrong{border-color:var(--danger); background:rgba(255,107,97,.12)}
+  .confidence{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0}
+  .confidence button{padding:9px 11px;border-radius:999px;box-shadow:none;background:#1b120b;color:var(--ink);border:1px solid var(--line)}
+  .confidence button.on{background:var(--accent);color:#1b120b}
+  .explain{display:none;margin-top:12px;padding:13px;border-radius:16px;background:#160f09;border:1px dashed #7c552e;line-height:1.75}
+  .explain.show{display:block}
+  .scorebox{display:grid;gap:10px}
+  .bigscore{font-size:clamp(36px,10vw,76px);font-weight:1000;color:var(--accent);text-align:center}
+  table{width:100%;border-collapse:collapse;font-size:14px;overflow:hidden;border-radius:14px}
+  th,td{border-bottom:1px solid var(--line);padding:10px;text-align:left;vertical-align:top}
+  th{color:var(--accent);background:#1a110a}
+  .mini{font-size:12px;color:var(--muted)}
+  .stamp{font-weight:1000;text-align:center;border:2px solid var(--accent);border-radius:18px;padding:12px;margin:12px 0;color:var(--accent);font-size:22px;transform:rotate(-1deg)}
+  .hidden{display:none!important}
+  .footer{margin-top:20px;color:var(--muted);font-size:12px;line-height:1.7}
+  .kbd{font-family:ui-monospace,Consolas,monospace;background:#100b06;border:1px solid var(--line);border-radius:6px;padding:1px 5px;color:var(--accent)}
+</style>
+</head>
+<body>
+<header>
+  <div class="title">草鞋検定 極<small>WARAZI / HISTORY / MATERIAL SCIENCE / ABSURDITY</small></div>
+  <div class="meta">
+    <span class="pill">全30問</span><span class="pill">選択肢シャッフル</span><span class="pill">自信度ベット制</span><span class="pill">誤答減点あり</span>
+  </div>
+</header>
+
+<main class="wrap">
+  <section id="start" class="card grid">
+    <h2>藁の底なし沼へようこそ</h2>
+    <p class="hint">
+      草鞋（わらじ）を、歴史・民俗・構造・材料化学・摩耗・旅装束・そして謎のギャグ問題まで横断して問う、かなり厳しめの検定です。
+      選択肢は似た雰囲気に寄せているので、語尾や長さでの推測はほぼ無理です。
+    </p>
+    <div class="grid grid3">
+      <div class="card" style="padding:14px;background:#1a110a">
+        <b>ルール</b><br><span class="mini">1問ごとに4択。解答後に解説表示。</span>
+      </div>
+      <div class="card" style="padding:14px;background:#1a110a">
+        <b>自信度</b><br><span class="mini">低・中・高。高で正解なら加点大、外すと痛い。</span>
+      </div>
+      <div class="card" style="padding:14px;background:#1a110a">
+        <b>称号</b><br><span class="mini">最後に「藁の民俗材料学者」などが出ます。</span>
+      </div>
+    </div>
+    <button id="startBtn">検定開始：足元から沼に入る</button>
+    <button id="studyBtn" class="secondary">先に超要点メモを見る</button>
+  </section>
+
+  <section id="study" class="card grid hidden">
+    <h2>超要点メモ：ここを読んでも普通に難しい</h2>
+    <ul class="hint">
+      <li>草鞋は稲藁などの繊維を編んだ履物で、仕事・旅行・労働でよく使われた。</li>
+      <li>代表的構成要素には、足を固定する緒、紐を通す「乳（ち）」、踵側の返しなどがある。</li>
+      <li>一般的な四乳草鞋のほか、用途や地域・身分的文脈により乳の数や作りが異なるものがある。</li>
+      <li>稲藁はリグノセルロース系材料で、セルロース・ヘミセルロース・リグニン・シリカなどが効く。</li>
+      <li>舗装路より未舗装路の方が、藁の隙間に砂利などが入り摩耗の働き方が変わる、という説明がある。</li>
+      <li>草鞋はフォーマルな履物というより、実用的・素朴・消耗品的な性格が強い。</li>
+    </ul>
+    <button id="backStart" class="secondary">戻る</button>
+  </section>
+
+  <section id="quiz" class="card hidden">
+    <div class="qhead">
+      <div>
+        <div class="qno" id="qno"></div>
+        <div class="bar"><i id="prog"></i></div>
+      </div>
+      <div class="cat" id="cat"></div>
+    </div>
+    <div class="question" id="question"></div>
+    <div class="hint" id="microhint"></div>
+    <div class="confidence" id="confBtns">
+      <button data-conf="1" class="on">自信度：低 ×1</button>
+      <button data-conf="2">自信度：中 ×2</button>
+      <button data-conf="3">自信度：高 ×3</button>
+    </div>
+    <div class="choices" id="choices"></div>
+    <div class="explain" id="explain"></div>
+    <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:14px">
+      <button id="submitBtn" disabled>この答えで草鞋を結ぶ</button>
+      <button id="nextBtn" class="secondary hidden">次の宿場へ</button>
+    </div>
+  </section>
+
+  <section id="result" class="card hidden">
+    <h2>結果発表</h2>
+    <div class="bigscore" id="scoreText"></div>
+    <div class="stamp" id="rankText"></div>
+    <p id="comment" class="hint"></p>
+    <div class="scorebox">
+      <table id="review"></table>
+    </div>
+    <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:16px">
+      <button id="retryBtn">もう一度、藁から編み直す</button>
+      <button id="shareBtn" class="secondary">結果テキストをコピー</button>
+    </div>
+  </section>
+
+  <div class="footer">
+    ※このゲームは学習用のクイズです。歴史的事項は資料により表現差があります。<br>
+    操作：スマホはタップ、PCは選択肢クリック。答えは毎回シャッフルされます。
+  </div>
+</main>
+
+<script>
+const QUESTIONS = [
+ {cat:"歴史", q:"草鞋が日本の履物史で主に担った性格として、最も近いものはどれ？", h:"格式よりも実用・消耗のニュアンスを問う。", a:"安価で作りやすく、仕事・長旅・労働に使われる実用的な屋外履物", d:["公家装束の中心となる室内用礼装履物","都市部の正装用として黒漆台に固定された高級履物","神職だけが祭祀で履いた、一般民衆には禁制の履物"], e:"草鞋は稲藁などで作る素朴な屋外履物で、仕事や旅行など実用面が強い。礼装用の高級履物ではない。"},
+ {cat:"構造", q:"草鞋の『乳（ち）』について最も適切なのはどれ？", h:"乳は食べ物ではなく、足元の部品名。", a:"足に結びつける紐を通したり保持したりするための小さな輪・通し部", d:["藁を漂白するために塗る石灰質の粉末","底面の摩耗を知らせる赤い染色部","爪先を硬化させるための樹脂含浸層"], e:"乳は紐を通すための部位。四乳草鞋など、乳の数で呼ぶ例がある。"},
+ {cat:"材料化学", q:"稲藁を材料として見たとき、主要な構成として最も近い組み合わせはどれ？", h:"米粒ではなく、茎の細胞壁材料を見る。", a:"セルロース・ヘミセルロース・リグニン・シリカなど", d:["コラーゲン・ケラチン・エラスチン・ヒアルロン酸","ポリ乳酸・ポリカーボネート・ABS・可塑剤","炭酸カルシウム・カゼイン・乳糖・アルブミン"], e:"稲藁はリグノセルロース系バイオマスで、セルロース、ヘミセルロース、リグニン、無機分としてシリカなどが関係する。"},
+ {cat:"民俗", q:"『四乳草鞋』の説明として最も近いものはどれ？", h:"数字は飾りの数ではなく、紐まわりの構造。", a:"左右に2対の乳をもつ、一般的な形式の草鞋", d:["四本歯の高下駄から派生した武家専用草鞋","四季ごとに履き替える染色草鞋の総称","四つの藁束を束ねただけで紐を持たない子ども用履物"], e:"四乳草鞋は、乳が左右2対ある形式を指す説明が一般的。"},
+ {cat:"摩耗工学", q:"未舗装路で草鞋の底面耐摩耗性に関して語られる説明として、最もそれらしいものはどれ？", h:"藁だけで全部を受けるとは限らない。", a:"藁の隙間に砂利などが入り、底面の摩耗挙動に影響する", d:["藁がアスファルト中の瀝青を吸収して靴底化する","水分でリグニンが瞬時に熱硬化し、ゴム底になる","歩行振動で稲藁がガラス転移し、透明な膜を形成する"], e:"未舗装路では砂利等が藁の隙間に入り、摩耗の受け方に影響するという説明がある。舗装路では摩耗が厳しい。"},
+ {cat:"歴史", q:"江戸時代の旅人が草鞋を扱う感覚として、最も近いものはどれ？", h:"現代の高級スニーカーとは逆の感覚。", a:"消耗を前提に、替えを持つ・途中で買う・履き潰す対象", d:["一生物として家紋を入れ、代々相続する対象","幕府の許可印がないと購入できない統制品","片足だけを履き、もう片方は常に裸足にする作法"], e:"草鞋は安価で消耗品的に使われ、長旅では替えが重要だった。"},
+ {cat:"構造", q:"草鞋が草履や下駄と比べて足へ固定されやすい理由として最も近いものはどれ？", h:"鼻緒だけの履物ではない。", a:"長い緒で足首・甲・踵まわりを結んで固定するため", d:["底面に鉄鋲があり、足裏へ磁力で吸着するため","爪先が完全に袋状で、地下足袋のように覆うため","履く前に足を米糊へ浸して接着するため"], e:"草鞋は緒で足に結び付ける構造なので、単純な鼻緒式より固定力を確保しやすい。"},
+ {cat:"化学", q:"稲藁中のセルロースの役割を履物材料として考えると、最も近い説明はどれ？", h:"グルコースが鎖状に連なった構造材料。", a:"植物細胞壁の骨格的な多糖で、繊維としての強度に関与する", d:["強い芳香を出して虫除けだけを担う揮発性油分","金属光沢を与える無機顔料","水に溶けて歩行中に接着剤化する単糖"], e:"セルロースは植物繊維の主要な構造多糖。繊維の強度や形状保持に関係する。"},
+ {cat:"化学", q:"リグニンを草鞋材料の文脈で説明するなら、最も近いものはどれ？", h:"紙パルプでもよく出る、木質化に関わる物質。", a:"細胞壁を硬くし、疎水性や剛性に関係する芳香族系高分子", d:["稲藁を青く染める天然のインジゴ前駆体","足袋との摩擦で発泡する界面活性剤","稲のデンプンを甘味に変える消化酵素"], e:"リグニンは植物の木質化や剛性・疎水性に関わる芳香族系ポリマー。"},
+ {cat:"実務", q:"草鞋の材料に向く稲藁として、一般に望ましい条件に最も近いものはどれ？", h:"短く砕けたものより、編める繊維長。", a:"長く、なるべく折れや損傷が少なく、叩いて柔らかくできる藁", d:["完全に粉末化し、片栗粉のように均一な藁","油で飽和していて、結ぶと手から滑る藁","炭化寸前まで焼いて黒く脆くした藁"], e:"編み材としては長い藁が扱いやすく、叩くなどして柔らかくする工程も重要。"},
+ {cat:"民俗", q:"修験者の草鞋について、乳の数の文脈で最も近い説明はどれ？", h:"山岳修行の装束的な文脈。", a:"四対の乳をもつ形式があるとされる", d:["乳を完全に持たない形式だけが許された","左右で必ず一対ずつ異なる色に染める決まり","底に銅鏡を埋め込む形式が標準"], e:"資料では修験者の草鞋に四対の乳をもつ形式が挙げられる。"},
+ {cat:"ギャグ", q:"『最新スマート草鞋 Pro Max』に最も不要そうな機能はどれ？", h:"でも少しだけ欲しい。", a:"歩くたびに『藁だけに笑う』と通知するAI藁アシスタント", d:["緒の締め付けを調整できる結び直しガイド","底面の摩耗を記録する歩行ログ","雨天時に滑りやすさを警告する注意表示"], e:"他3つは現代化すれば一応あり得る機能。通知でダジャレを言い続けるAIは、藁より先に精神が摩耗する。"},
+ {cat:"歴史", q:"草鞋の『標準的使用場所』として、最も適切なものはどれ？", h:"日本家屋の中ではなく……。", a:"屋外、特に仕事・移動・旅の場面", d:["畳の上での茶会における正客席","能舞台上の足袋の下に隠す礼装","寝具の中で保温材として常時着用"], e:"草鞋は屋外用の履物。室内礼法の中心ではない。"},
+ {cat:"比較", q:"草鞋と草履の差を荒く整理したとき、草鞋側に寄りやすい特徴はどれ？", h:"結びつける、労働・旅、消耗。", a:"足に結び付ける緒が発達し、実用・移動用の性格が強い", d:["木製の歯で高さを稼ぎ、雨の日の都市舗装路に特化","畳表を厚く貼り、婚礼礼装だけに特化","室内で脱げないよう糊付けして使用する"], e:"草鞋は緒で固定する履物で、草履や下駄とは構造・用途のニュアンスが異なる。"},
+ {cat:"材料化学", q:"稲藁に含まれるシリカの材料的意味として最も近いものはどれ？", h:"イネ科植物では無機分も効く。", a:"無機質成分として剛性・摩耗・灰分などの性質に関わり得る", d:["主に甘味を作る糖で、歩くとカラメル化する","タンパク質として藁を筋肉のように収縮させる","赤外線を完全遮断する液体油分として働く"], e:"稲藁にはシリカなどの無機成分が含まれ、材料の硬さや摩耗、灰分に関係し得る。"},
+ {cat:"実務", q:"舗装アスファルト路で草鞋が不利になりやすい理由として最も近いものはどれ？", h:"ザラザラで硬く、現代路面は藁に厳しい。", a:"硬い舗装面との連続摩擦で藁繊維が早く摩耗しやすい", d:["アスファルトが草鞋を化学的に瞬間溶解する","道路標識の電波で緒が自動的にほどける","舗装路ではセルロースが磁化して足から反発する"], e:"草鞋は未舗装路ではまだ相性があるが、硬い舗装路では摩耗が進みやすい。"},
+ {cat:"言葉", q:"草鞋の別表記・別称として資料に出るものに最も近い組み合わせはどれ？", h:"古い読み方の揺れ。", a:"わらぐつ・わろうず・わらんじ", d:["わらびもち・わらべうた・わらしべ","くさかんむり・くさもち・くさや","ぞうりむし・げたばこ・たびねこ"], e:"草鞋は『わらぐつ』『わろうず』『わらんじ』などの呼び方が示されることがある。"},
+ {cat:"民俗", q:"大原女の草鞋について、乳の数の説明として最も近いものはどれ？", h:"京都・大原の女性行商イメージで出る名称。", a:"一対の乳をもつ形式として挙げられることがある", d:["八対の乳をもち、馬用に転用された形式","乳を赤く染める祭礼専用の形式","乳ではなく針金フックだけで固定する近代工業品"], e:"資料では大原女の草鞋に一対の乳をもつ形式が挙げられる。"},
+ {cat:"ギャグ", q:"草鞋職人が一番言ってはいけない品質保証コメントはどれ？", h:"保証とは。", a:"『左右差はあります。むしろ民俗的ランダム性です』", d:["『藁は事前に叩いて柔らかくしました』","『緒の結び方でフィット感が変わります』","『濡れた路面では滑りに注意してください』"], e:"他はまともな注意や説明。左右差を民俗的ランダム性で押し切るのは、QCではなく口車。"},
+ {cat:"旅", q:"長旅で草鞋が複数必要になりやすい主因として最も近いものはどれ？", h:"足より先に底が旅立つ。", a:"藁製で摩耗・破損しやすく、消耗品として交換されるため", d:["一里ごとに宗教儀礼として必ず燃やす規則があったため","宿場ごとに色を変えないと関所を通れなかったため","片方を道標として置いていく慣習が全国統一だったため"], e:"草鞋は安価で実用的だが耐久性は限定的で、長距離移動では交換前提になりやすい。"},
+ {cat:"化学", q:"湿気が草鞋に与える影響として、最も材料科学的に自然な説明はどれ？", h:"水は繊維の摩擦・膨潤・強度感に影響する。", a:"繊維が水分を含み、柔軟性・摩擦・重量・乾燥後の状態が変わる", d:["水分が入るとセルロースが瞬時に鉄へ変換される","藁のシリカが発光し、夜道用ライトになる","リグニンが発酵して足袋を自動洗浄する"], e:"吸湿・膨潤・乾燥は天然繊維材料の扱いで重要。水分は履き心地や耐久、滑りに影響し得る。"},
+ {cat:"構造", q:"草鞋で足の指先がやや前に出ることがある構造的理由として、最も近いものはどれ？", h:"靴のように爪先を覆う設計ではない。", a:"足裏全体を袋状に覆う靴ではなく、編んだ底を緒で固定する履物だから", d:["指先で地磁気を測定するための古代センサー設計だから","爪先に米を挟んで非常食にするため","歩くたびに爪で道路を耕す農具兼用だから"], e:"草鞋は靴のような爪先カバーを持たず、編み底に足を結び付ける構造。指先が出る履き方がある。"},
+ {cat:"歴史", q:"草鞋作りが庶民生活と結びつきやすい理由として最も近いものはどれ？", h:"米作と副産物利用の関係。", a:"米作の副産物である稲藁を使い、家庭や地域で作れる実用品だったため", d:["輸入絹糸だけで作られ、豪商しか扱えなかったため","銅貨を鋳潰して底板にする金融商品だったため","幕府直営工場でのみ製造される官給品だったため"], e:"稲藁は米作から出る身近な材料で、生活用具や履物に活用された。"},
+ {cat:"摩擦", q:"草鞋の足への固定で、足袋や草鞋掛などが併用される理由として最も近いものはどれ？", h:"紐は便利だが、肌に当たると問題も起こる。", a:"紐や藁との擦れを軽減し、足を保護するため", d:["草鞋が発する静電気で発電するため","草鞋を水に浮かせる浮力材として使うため","左右を判別できないようにする訓練のため"], e:"紐で足が擦れるため、甲掛・草鞋掛・足袋などと併用する説明がある。"},
+ {cat:"製作", q:"稲藁を叩いて柔らかくする工程の意味として最も近いものはどれ？", h:"繊維を扱いやすくする前処理。", a:"繊維をしなやかにし、編みやすさや結束性を高める", d:["藁内部の金属を磁石で取り出すため","藁を粉末化して射出成形するため","藁の年齢を音で鑑定するためだけ"], e:"藁を叩くのは、硬い材料を扱いやすくし、編む・撚る作業をしやすくするため。"},
+ {cat:"分類", q:"子ども用として挙げられる『ゴンゾワラジ』の説明として最も近いものはどれ？", h:"乳の有無がポイント。", a:"無乳の子ども用草鞋として説明されることがある", d:["鉄乳を八つ付けた軍用草鞋","香木で作る貴族の室内草鞋","透明セルロースで作る近代実験草鞋"], e:"資料では、無乳で子ども用のゴンゾワラジが挙げられる。"},
+ {cat:"ギャグ", q:"草鞋の研究発表タイトルとして、一番ギリギリ学会で怒られそうなのはどれ？", h:"タイトルは真面目に。", a:"『ワラジオミクス：足裏から読む藁の気持ちと宿場町の圧』", d:["『稲藁繊維の撚り構造と歩行時摩耗の関係』","『近世旅装束における草鞋の機能的役割』","『天然繊維履物における吸湿と摩擦挙動』"], e:"他3つは普通に研究っぽい。ワラジオミクスは語感だけで査読者の眉が藁のように曲がる。"},
+ {cat:"難問", q:"草鞋の耐久性を現代工学で上げる案として、最も『草鞋らしさ』を残しつつ合理的なのはどれ？", h:"素材と構造を壊しすぎない改良。", a:"稲藁の編み構造を残し、接地部だけ摩耗しにくい天然繊維補強や交換式にする", d:["全体をCFRPモノコック化し、緒をBluetooth認証にする","底を全面アルミ削り出しにして重量3kgへ増やす","藁を完全に廃止して見た目だけ3Dプリントする"], e:"完全に別物にすると草鞋検定では失格寄り。接地部の補強・交換式は実用品として自然。"},
+ {cat:"歴史推理", q:"草鞋が『貧しい履物』とも見られた背景として最も近いものはどれ？", h:"安価・簡素・手作り可能という価値は、同時に階層イメージにもなる。", a:"材料が身近で安く、作りが簡素で、日常労働・旅の消耗品だったため", d:["金箔を貼る面積が大きく、富裕層しか履けなかったため","茶道具として床の間に飾る高級工芸だったため","輸入香料で防腐処理される贅沢品だったため"], e:"草鞋は実用的で安価な履物として、格式よりも素朴・庶民的な性格が強い。"},
+ {cat:"総合", q:"草鞋を一文で一番正確に説明するならどれ？", h:"歴史・素材・構造・用途を全部まとめる。", a:"稲藁などを編み、緒で足に結び付ける、仕事や旅に使われた日本の実用的な屋外履物", d:["漆塗りの木台に歯を付け、都市の礼装で使われた高級履物","絹布を袋状に縫い、寝具として足先を温める室内用品","金属板を鋲で留め、武士の甲冑に固定する専用防具"], e:"草鞋は稲藁等を編んで作り、足に結びつけて使う屋外実用品。"}
+];
+
+let order=[], idx=0, selected=null, conf=1, score=0, maxScore=0, history=[], currentChoices=[];
+const $ = s => document.querySelector(s);
+
+function shuffle(arr){
+  const a=[...arr];
+  for(let i=a.length-1;i>0;i--){ const j=Math.floor(Math.random()*(i+1)); [a[i],a[j]]=[a[j],a[i]]; }
+  return a;
+}
+function show(id){
+  ["#start","#study","#quiz","#result"].forEach(x=>$(x).classList.add("hidden"));
+  $(id).classList.remove("hidden");
+}
+function startGame(){
+  order = shuffle([...Array(QUESTIONS.length).keys()]);
+  idx=0; selected=null; conf=1; score=0; maxScore=QUESTIONS.length*3; history=[];
+  show("#quiz"); renderQ();
+}
+function renderQ(){
+  selected=null; conf=1;
+  $("#submitBtn").disabled=true; $("#submitBtn").classList.remove("hidden");
+  $("#nextBtn").classList.add("hidden");
+  $("#explain").classList.remove("show"); $("#explain").innerHTML="";
+  document.querySelectorAll("#confBtns button").forEach(b=>b.classList.toggle("on", b.dataset.conf==="1"));
+  const q=QUESTIONS[order[idx]];
+  $("#qno").textContent = `第 ${idx+1} / ${QUESTIONS.length} 問`;
+  $("#prog").style.width = `${(idx)/QUESTIONS.length*100}%`;
+  $("#cat").textContent = q.cat;
+  $("#question").textContent = q.q;
+  $("#microhint").textContent = q.h;
+  currentChoices = shuffle([q.a, ...q.d]).map((text,i)=>({text, correct:text===q.a, label:String.fromCharCode(65+i)}));
+  $("#choices").innerHTML = "";
+  currentChoices.forEach((c,i)=>{
+    const btn=document.createElement("button");
+    btn.className="choice";
+    btn.innerHTML=`<span class="label">${String.fromCharCode(65+i)}</span><span>${c.text}</span>`;
+    btn.addEventListener("click",()=>selectChoice(i));
+    $("#choices").appendChild(btn);
+  });
+}
+function selectChoice(i){
+  selected=i;
+  [...document.querySelectorAll(".choice")].forEach((b,n)=>b.classList.toggle("selected",n===i));
+  $("#submitBtn").disabled=false;
+}
+document.querySelectorAll("#confBtns button").forEach(b=>{
+  b.addEventListener("click",()=>{
+    conf=Number(b.dataset.conf);
+    document.querySelectorAll("#confBtns button").forEach(x=>x.classList.toggle("on",x===b));
+  });
+});
+function submit(){
+  if(selected===null) return;
+  const q=QUESTIONS[order[idx]];
+  const ok=currentChoices[selected].correct;
+  const delta = ok ? conf : -conf;
+  score += delta;
+  history.push({no:idx+1, cat:q.cat, q:q.q, choice:currentChoices[selected].text, ans:q.a, ok, conf, delta});
+  [...document.querySelectorAll(".choice")].forEach((b,n)=>{
+    b.disabled=true;
+    if(currentChoices[n].correct) b.classList.add("correct");
+    if(n===selected && !currentChoices[n].correct) b.classList.add("wrong");
+  });
+  $("#explain").innerHTML = `<b>${ok ? "正解！" : "不正解。"}</b> ${q.e}<br><span class="mini">得点変動：${delta>0?"+":""}${delta}点 / 現在 ${score}点</span>`;
+  $("#explain").classList.add("show");
+  $("#submitBtn").classList.add("hidden");
+  $("#nextBtn").classList.remove("hidden");
+  $("#prog").style.width = `${(idx+1)/QUESTIONS.length*100}%`;
+}
+function next(){
+  idx++;
+  if(idx>=QUESTIONS.length) result();
+  else renderQ();
+}
+function result(){
+  show("#result");
+  const pct = Math.max(0, Math.round((score/maxScore)*100));
+  $("#scoreText").textContent = `${score} / ${maxScore} 点`;
+  let rank, comment;
+  if(score>=80){rank="藁の民俗材料学者・免許皆伝"; comment="これは相当すごいです。草鞋を履いて東海道を歩く前に、論文を書ける側です。"; }
+  else if(score>=55){rank="宿場町の草鞋鑑定士"; comment="かなり強いです。歴史・素材・構造のつなぎ目をちゃんと踏めています。"; }
+  else if(score>=30){rank="藁繊維見習い"; comment="良い線です。ただし高自信ベットで藁の神に足元をすくわれた可能性があります。"; }
+  else if(score>=0){rank="草鞋の緒、結び直し中"; comment="まだ旅は始まったばかり。まずは乳、緒、セルロース、旅装束の4点を押さえると伸びます。"; }
+  else {rank="藁にもすがったが、藁に裁かれた者"; comment="減点が効いています。逆に言うと、勘では突破できない設計に勝負を挑んだ証拠です。"; }
+  $("#rankText").textContent = rank;
+  $("#comment").textContent = comment;
+  const rows = history.map(r=>`<tr><td>${r.no}</td><td>${r.ok?"○":"×"}</td><td>${r.cat}</td><td>${r.delta>0?"+":""}${r.delta}</td><td><b>選択:</b> ${escapeHtml(r.choice)}<br><b>正解:</b> ${escapeHtml(r.ans)}</td></tr>`).join("");
+  $("#review").innerHTML = `<tr><th>No</th><th>判定</th><th>分類</th><th>点</th><th>確認</th></tr>${rows}`;
+}
+function escapeHtml(s){return s.replace(/[&<>"']/g,m=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[m]));}
+$("#startBtn").addEventListener("click",startGame);
+$("#studyBtn").addEventListener("click",()=>show("#study"));
+$("#backStart").addEventListener("click",()=>show("#start"));
+$("#submitBtn").addEventListener("click",submit);
+$("#nextBtn").addEventListener("click",next);
+$("#retryBtn").addEventListener("click",startGame);
+$("#shareBtn").addEventListener("click",async()=>{
+  const text=`草鞋検定 極 結果：${$("#scoreText").textContent} / ${$("#rankText").textContent}`;
+  try{ await navigator.clipboard.writeText(text); $("#shareBtn").textContent="コピーしました"; }
+  catch(e){ alert(text); }
+});
+</script>
+</body>
+</html>
